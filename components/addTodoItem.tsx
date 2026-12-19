@@ -1,29 +1,13 @@
-import {TodoList} from "../models/todoList";
 import {useState} from "react";
-import {todoListDB} from "../models/todoListDB";
-import {TodoItem} from "../models/todoItem";
-import {Checkbox, TextInput} from "flowbite-react";
+import {TextInput} from "flowbite-react";
+import {addItem} from "../lib/todo";
 
 interface Props {
-    todoList: TodoList;
+    listId: number;
 }
 
-export function AddTodoItem({ todoList }: Props) {
-
-    let todoListIdValue = 0;
-
-    if (todoList.id != undefined) {
-        todoListIdValue = todoList.id;
-    }
-
-    const [item, setItem] = useState<TodoItem>({
-        todoListId: todoListIdValue,
-        title: ''
-    });
-
-    if (item.todoListId == 0) {
-        return null;
-    }
+export function AddTodoItem({ listId }: Props) {
+    const [title, setTitle] = useState('');
 
     return (
         <div>
@@ -31,20 +15,11 @@ export function AddTodoItem({ todoList }: Props) {
                 <TextInput
                     type="text"
                     placeholder="Add todo item..."
-                    value={item.title}
-                    onChange={ev =>
-                        setItem(itemValue => ({
-                            ...itemValue,
-                            title: ev.target.value
-                        }))
-                    }
-                    onKeyUp={ev => {
-                        if (ev.key === 'Enter' && todoList.id != undefined) {
-                            todoListDB.todoItems.add(item);
-                            setItem({
-                                todoListId: todoList.id,
-                                title: ''
-                            });
+                    value={title}
+                    onChange={ev => setTitle(ev.target.value)}
+                    onKeyUp={async ev => {
+                        if (ev.key === 'Enter' && await addItem(listId, title) != null) {
+                            setTitle('');
                         }
                     }}
                 />
