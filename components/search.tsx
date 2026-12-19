@@ -17,10 +17,9 @@ export default function Search() {
               onSubmit={handleSubmit}>
             <div>
                 <div className="mb-2 block">
-                    <Label
-                        htmlFor="search"
-                        value="Google"
-                    />
+                    <Label htmlFor="search">
+                        Google
+                    </Label>
                 </div>
                 <TextInput
                     id="search"

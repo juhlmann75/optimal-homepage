@@ -1,5 +1,4 @@
-import parse from 'node-bookmarks-parser';
-import { Bookmark as ParserNode } from 'node-bookmarks-parser/build/interfaces/bookmark';
+import { Parser } from 'htmlparser2';
 
 export interface ParsedBookmark {
     title?: string;
@@ -21,29 +20,61 @@ export const LOOSE_BOOKMARKS_FOLDER = 'Other';
  * Throws if the HTML isn't a bookmarks export.
  */
 export function parseBookmarksFile(html: string): ParsedFolder[] {
+    if (!looksLikeBookmarksExport(html)) {
+        throw new Error('Not a bookmarks export');
+    }
+
     const folders: ParsedFolder[] = [];
     const looseBookmarks: ParsedBookmark[] = [];
+    // One entry per open <DL>: the Folder its Bookmarks belong to, or null at the top level.
+    const lists: (ParsedFolder | null)[] = [];
+    let pendingFolder: ParsedFolder | null = null;
+    let folderName: string | null = null;
+    let bookmark: (ParsedBookmark & { title: string }) | null = null;
 
-    const visit = (nodes: ParserNode[] | undefined, current: ParsedFolder | null) => {
-        (nodes ?? []).forEach((node) => {
-            if (node.type === 'folder') {
-                const folder: ParsedFolder = { name: node.title || 'Folder', bookmarks: [] };
-                folders.push(folder);
-                visit(node.children, folder);
-            } else if (node.type === 'bookmark') {
-                const bookmark = { title: node.title, url: node.url, icon: node.icon };
-                (current ? current.bookmarks : looseBookmarks).push(bookmark);
-            } else {
-                // The parser wraps top-level items in a synthetic "Menu" root: not a Folder.
-                visit(node.children, current);
+    const parser = new Parser({
+        onopentag(name, attributes) {
+            if (name === 'dl') {
+                lists.push(pendingFolder ?? (lists.length > 0 ? lists[lists.length - 1] : null));
+                pendingFolder = null;
+            } else if (name === 'h3') {
+                folderName = '';
+            } else if (name === 'a' && lists.length > 0) {
+                bookmark = { title: '', url: attributes.href, icon: attributes.icon || undefined };
             }
-        });
-    };
-    visit(parse(html), null);
+        },
+        ontext(text) {
+            if (folderName !== null) folderName += text;
+            if (bookmark) bookmark.title += text;
+        },
+        onclosetag(name) {
+            if (name === 'dl') {
+                lists.pop();
+            } else if (name === 'h3' && folderName !== null) {
+                pendingFolder = { name: folderName.trim() || 'Folder', bookmarks: [] };
+                folders.push(pendingFolder);
+                folderName = null;
+            } else if (name === 'a' && bookmark) {
+                const current = lists[lists.length - 1];
+                (current ? current.bookmarks : looseBookmarks).push({ ...bookmark, title: bookmark.title.trim() });
+                bookmark = null;
+            }
+        },
+    });
+    parser.end(html);
 
     const result = folders.filter((folder) => folder.bookmarks.length > 0);
     if (looseBookmarks.length > 0) {
         result.push({ name: LOOSE_BOOKMARKS_FOLDER, bookmarks: looseBookmarks });
     }
     return result;
+}
+
+/** The Netscape bookmark format: markup from the first character, with a list, list items and a link. */
+function looksLikeBookmarksExport(html: string): boolean {
+    return html.trimStart().startsWith('<')
+        && /<dl/i.test(html)
+        && /<\/dl/i.test(html)
+        && /<dt/i.test(html)
+        && /<a[^<>]href\s*=/i.test(html);
 }
