@@ -1,15 +1,13 @@
-import {Button, Modal} from "flowbite-react";
-import BookmarksUpload from "./bookmarksUpload";
-import React, {useEffect, useState} from "react";
-import FeatureFlags from "./featureFlags";
-import ToggleButton from "./toggleButton";
+import {Modal, ModalBody, ModalHeader} from "flowbite-react";
+import React, {useState} from "react";
+import {useHasMounted} from "../lib/useHasMounted";
+import FeatureOptions from "./featureOptions";
 import {IoMdSettings} from "react-icons/io";
 
 export default function Options() {
-    const [mounted, setMounted] = useState(false);
+    const mounted = useHasMounted();
     const [modalOpen, setModalOpen] = useState(false);
 
-    useEffect(() => setMounted(true), []);
     if (!mounted) return null;
 
     return (
@@ -18,12 +16,12 @@ export default function Options() {
                 className="hover:cursor-pointer scale-200 hover:scale-175 duration-500 md:mr-4"
             />
             <Modal show={modalOpen} onClose={() => setModalOpen(!modalOpen)}>
-                <Modal.Header>
+                <ModalHeader>
                     Options
-                </Modal.Header>
-                <Modal.Body>
-                    <FeatureFlags/>
-                </Modal.Body>
+                </ModalHeader>
+                <ModalBody>
+                    <FeatureOptions/>
+                </ModalBody>
             </Modal>
         </div>
 

@@ -1,17 +1,12 @@
 import * as React from 'react';
 import { useState } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
-import {todoListDB} from "../models/todoListDB";
 import {Button, TextInput} from "flowbite-react"
 import {HiViewList} from "react-icons/hi";
+import {addList} from "../lib/todo";
 
-export function AddTodoList() {
+export function AddTodoList({ hasAnyList }: { hasAnyList: boolean }) {
     const [isActive, setIsActive] = useState(false);
     const [title, setTitle] = useState('');
-    const hasAnyList = useLiveQuery(async () => {
-        const listCount = await todoListDB.todoLists.count();
-        return listCount > 0;
-    });
 
     const addText = hasAnyList ? `Add another list` : `Create To-Do List`;
 
@@ -33,9 +28,8 @@ export function AddTodoList() {
                     placeholder="Name of list..."
                     value={title}
                     onChange={ev => setTitle(ev.target.value)}
-                    onKeyUp={ev => {
-                        if (ev.key === 'Enter') {
-                            todoListDB.todoLists.add({ title });
+                    onKeyUp={async ev => {
+                        if (ev.key === 'Enter' && await addList(title) != null) {
                             setTitle('');
                             setIsActive(false);
                         }

@@ -1,12 +1,12 @@
-import React, {useEffect, useState} from "react";
-import {Button, Modal} from "flowbite-react";
+import React, {useState} from "react";
+import {useHasMounted} from "../lib/useHasMounted";
+import {Button, Modal, ModalBody, ModalHeader} from "flowbite-react";
 import BookmarksUpload from "./bookmarksUpload";
 
 export default function BookmarksUploadModal() {
-    const [mounted, setMounted] = useState(false);
+    const mounted = useHasMounted();
     const [modalOpen, setModalOpen] = useState(false);
 
-    useEffect(() => setMounted(true), []);
     if (!mounted) return null;
 
     return (
@@ -15,12 +15,12 @@ export default function BookmarksUploadModal() {
                 Import New Bookmarks File
             </Button>
             <Modal show={modalOpen} onClose={() => setModalOpen(!modalOpen)}>
-                <Modal.Header>
+                <ModalHeader>
                     Import New Bookmarks File
-                </Modal.Header>
-                <Modal.Body>
-                    <BookmarksUpload myVar={modalOpen} setMyVar={setModalOpen}></BookmarksUpload>
-                </Modal.Body>
+                </ModalHeader>
+                <ModalBody>
+                    <BookmarksUpload onImported={() => setModalOpen(false)}></BookmarksUpload>
+                </ModalBody>
             </Modal>
         </div>
     )
