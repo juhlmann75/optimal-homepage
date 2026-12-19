@@ -1,45 +1,35 @@
 import {useEffect, useState} from "react";
 import {Spinner} from "flowbite-react";
-
-export interface QuoteData {
-    q: string,
-    a: string,
-    h: string
-}
+import {DailyQuote, fetchDailyQuote} from "../lib/quote";
 
 export default function Quote() {
-    const [data, setData] = useState<QuoteData[]>()
-    const [isLoading, setLoading] = useState(false)
+    const [quote, setQuote] = useState<DailyQuote | null | 'loading'>('loading')
 
-    useEffect( () => {
-        const fetchQuote = async () => {
-            setLoading(true)
-            await fetch('/api/today')
-                .then((res) => res.json())
-                .then((quoteData) => {
-                    setData(quoteData)
-                })
-        }
-        fetchQuote().then(() => {
-            setLoading(false)
+    useEffect(() => {
+        let active = true;
+        fetchDailyQuote().then((result) => {
+            if (active) setQuote(result);
         });
+        return () => {
+            active = false;
+        };
     }, [])
 
-    if (isLoading) {
+    if (quote === 'loading') {
         return (
             <div className="md:h-20 sm:h-32 my-8" >
                 <Spinner size="xl" aria-label="loading daily quote" />
             </div>
         )
     }
-    if (!data) return <p>No quote data</p>
+    if (!quote) return null;
     return (
         <div className="md:h-20 sm:h-32 my-8">
             <blockquote>
-                <p className="text-center text-3xl subpixel-antialiased">&ldquo;{data[0].q}&rdquo;</p>
+                <p className="text-center text-3xl subpixel-antialiased">&ldquo;{quote.text}&rdquo;</p>
             </blockquote>
             <figcaption className="flex items-center justify-center my-3 space-x-3">
-                <div className="pr-3 font-medium text-gray-900 dark:text-white">- {data[0].a}</div>
+                <div className="pr-3 font-medium text-gray-900 dark:text-white">- {quote.author}</div>
             </figcaption>
         </div>
     )

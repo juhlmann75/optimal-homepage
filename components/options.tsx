@@ -1,8 +1,6 @@
 import {Button, Modal} from "flowbite-react";
-import BookmarksUpload from "./bookmarksUpload";
 import React, {useEffect, useState} from "react";
-import FeatureFlags from "./featureFlags";
-import ToggleButton from "./toggleButton";
+import FeatureOptions from "./featureOptions";
 import {IoMdSettings} from "react-icons/io";
 
 export default function Options() {
@@ -22,7 +20,7 @@ export default function Options() {
                     Options
                 </Modal.Header>
                 <Modal.Body>
-                    <FeatureFlags/>
+                    <FeatureOptions/>
                 </Modal.Body>
             </Modal>
         </div>
