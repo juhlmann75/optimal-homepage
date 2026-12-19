@@ -80,6 +80,23 @@ describe('importBookmarks', () => {
         ]);
     });
 
+    it('keeps each Bookmark\'s icon', async () => {
+        const icon = 'data:image/png;base64,iVBORw0KGgo=';
+        await importBookmarks(`<!DOCTYPE NETSCAPE-Bookmark-file-1>
+<DL><p>
+    <DT><H3>Icons</H3>
+    <DL><p>
+        <DT><A HREF="https://icon.example" ADD_DATE="1700000000" ICON="${icon}">Has &amp; icon</A>
+    </DL><p>
+</DL><p>
+`);
+
+        const [folder] = await getBookmarkLibrary();
+        expect(folder.bookmarks).toEqual([
+            { id: expect.any(Number), title: 'Has & icon', url: 'https://icon.example', icon },
+        ]);
+    });
+
     it('replaces the previous library', async () => {
         await importBookmarks(CHROME_EXPORT);
         await importBookmarks(ONE_FOLDER_EXPORT);
